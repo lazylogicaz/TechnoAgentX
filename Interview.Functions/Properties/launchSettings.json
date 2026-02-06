@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "Interview.Functions": {
+      "commandName": "Project",
+      "commandLineArgs": "--port 7049",
+      "launchBrowser": false
+    }
+  }
+}

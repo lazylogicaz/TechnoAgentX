@@ -1,0 +1,113 @@
+﻿/* Page background */
+.chat-page {
+    display: flex;
+    background-color: #f9fafb;
+    justify-content: center;
+    padding: 24px;
+}
+
+/* Main chat column */
+.chat-container {
+    width: 100%;
+    max-width: 960px; /* 👈 ChatGPT-like width */
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+}
+
+/* Chat messages */
+.chat-window {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.bubble {
+    padding: 8px;
+    margin-bottom: 6px;
+    border-radius: 6px;
+    max-width: 75%;
+}
+
+.bubble.ai {
+    background: #eef2ff;
+    text-align: left;
+}
+
+/* Candidate messages (right) */
+.bubble.candidate {
+    background-color: #dcfce7;
+    margin-left: auto;
+    text-align: right;
+}
+
+/* Optional: system messages */
+.bubble.system {
+    background-color: #f3f4f6;
+    text-align: center;
+    font-style: italic;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Input area wrapper */
+.input-bar {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    align-items: flex-end;
+}
+
+/* Text area */
+.input-bar textarea {
+    width: 100%; /* 👈 FULL width */
+    resize: none;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+/* Send button */
+.input-bar button {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    background: #6366f1;
+    color: white;
+    cursor: pointer;
+}
+
+.mic-button {
+    font-size: 18px;
+    padding: 6px 10px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+}
+
+.mic-button.recording {
+    cursor: not-allowed;
+}
+
+.listening {
+    margin-left: 8px;
+    color: #ef4444;
+    font-weight: 500;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    }
+
+    70% {
+        box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+    }
+}

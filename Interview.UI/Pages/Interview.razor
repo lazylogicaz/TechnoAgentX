@@ -1,0 +1,142 @@
+﻿@page "/interview"
+@using Models
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<h3>AI Interview CoPilot</h3>
+
+<div class="chat-page">
+    <div class="chat-container">
+        <div class="chat-window">
+            @foreach (var msg in Messages)
+            {
+                <div class="bubble @msg.Role">
+                    @msg.Content
+                </div>
+            }
+        </div>
+
+        <!-- input area here -->
+        <div class="input-bar">
+            <textarea @bind="UserInput"
+                      placeholder="Type your response or use the mic..."
+                      rows="5"></textarea>
+            <div class="buttons">
+                <label>
+                    <input type="checkbox" @bind="IsCodeMode" />
+                    Code Mode
+                </label>
+
+                <button class="mic-button @(IsRecording ? "recording" : "")"
+                        @onclick="ToggleSpeech"
+                        disabled="@IsCodeMode">
+                    @(IsRecording ? "🟥 Stop" : "🎤 Speak")
+                </button>
+
+                @if (IsRecording)
+                {
+                    <span class="listening">Listening…</span>
+                }
+
+                <button @onclick="SendMessage">Send</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (IsLoading)
+{
+    <p><em>AI is thinking...</em></p>
+}
+
+@code {
+    private List<ChatMessage> Messages = new();
+    private string UserInput = "";
+    private bool IsCodeMode = false;
+    private bool IsLoading = false;
+    private string SessionId = Guid.NewGuid().ToString();
+    private DotNetObjectReference<Interview>? dotNetRef;
+    private bool IsRecording = false;
+
+    private async Task ToggleSpeech()
+    {
+        if (!IsRecording)
+        {
+            await JS.InvokeVoidAsync("startSpeechRecognition", dotNetRef);
+        }
+        else
+        {
+            await JS.InvokeVoidAsync("stopSpeechRecognition");
+        }
+    }
+
+    [JSInvokable]
+    public void OnSpeechStart()
+    {
+        IsRecording = true;
+        InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public void OnSpeechStop()
+    {
+        IsRecording = false;
+        InvokeAsync(StateHasChanged);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        dotNetRef = DotNetObjectReference.Create(this);
+
+        var res = await Http.PostAsJsonAsync("/start", new
+        {
+            sessionId = SessionId
+        });
+
+        // var aiMsg = await res.Content.ReadFromJsonAsync<ChatMessage>();
+        // Messages.Add(aiMsg);
+    }
+
+    private async Task SendMessage()
+    {
+        if (string.IsNullOrWhiteSpace(UserInput)) return;
+
+        var userMsg = new ChatMessage
+        {
+            Role = "candidate",
+            Type = IsCodeMode ? "code" : "text",
+            Content = UserInput,
+            Timestamp = DateTime.UtcNow
+        };
+
+        Messages.Add(userMsg);
+        UserInput = "";
+        IsLoading = true;
+
+        var res = await Http.PostAsJsonAsync("/answer", new
+        {
+            sessionId = SessionId,
+            message = userMsg
+        });
+
+        var aiReply = await res.Content.ReadFromJsonAsync<ChatMessage>();
+        Messages.Add(aiReply);
+
+        IsLoading = false;
+    }
+
+    private async Task StartSpeech()
+    {
+        await JS.InvokeVoidAsync("startSpeechRecognition", dotNetRef);
+    }
+
+    [JSInvokable]
+    public void OnSpeechRecognized(string text)
+    {
+        UserInput = string.IsNullOrEmpty(UserInput)
+            ? text
+            : $"{UserInput} {text}";
+
+        InvokeAsync(StateHasChanged);
+    }
+}

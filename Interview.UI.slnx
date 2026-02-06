@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Interview.Functions/Interview.Functions.csproj" Id="4619c034-bd90-45c2-81ea-938e0e794382" />
+  <Project Path="Interview.Models/Interview.Models.csproj" Id="27df097d-7341-4816-bf28-b39f8d9fa7e9" />
+  <Project Path="Interview.UI/Interview.UI.csproj" />
+</Solution>
